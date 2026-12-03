@@ -1,0 +1,47 @@
+const express = require('express');
+const rateLimit = require('express-rate-limit');
+const ownerAuth = require('../middleware/ownerAuth');
+const o = require('../controllers/ownerController');
+const { makeOwnerOpsController } = require('../controllers/ownerOpsController');
+const { makeAuthController } = require('../controllers/authController');
+const ops = makeOwnerOpsController(), auth = makeAuthController();
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }); // slows password guessing
+const r = express.Router();
+r.post('/login', loginLimiter, wrap(auth.login));       // the ONLY owner route that does not need a token
+r.use(ownerAuth);                                       // everything below needs a valid owner token
+r.get('/me', auth.me);
+r.get('/system', wrap(ops.system));
+r.get('/bookings', wrap(o.listBookings));
+r.get('/bookings/:id', wrap(o.getBooking));
+r.post('/bookings/:id/status', wrap(o.setStatus));
+r.post('/bookings/:id/route', wrap(o.updateRoute));
+r.post('/bookings/:id/quote-draft', wrap(o.createQuoteDraft));
+r.get('/bookings/:id/money', wrap(ops.money));
+r.post('/bookings/:id/confirm', wrap(ops.confirm));
+r.post('/bookings/:id/trip', wrap(ops.trip));
+r.post('/bookings/:id/cancel', wrap(ops.cancel));
+r.post('/bookings/:id/payments/offline', wrap(ops.recordOffline));
+r.get('/bookings/:id/expenses', wrap(ops.listExpenses));
+r.post('/bookings/:id/expenses', wrap(ops.addExpense));
+r.put('/quotes/:id', wrap(o.updateQuote));
+r.post('/quotes/:id/issue', wrap(o.issueQuote));
+r.get('/payments', wrap(ops.listPayments));
+r.post('/payments/:id/refunds', wrap(ops.createRefund));
+r.get('/refunds', wrap(ops.listRefunds));
+r.post('/refunds/:id/deny', wrap(ops.denyRefund));
+r.post('/refunds/:id/process', wrap(ops.processRefund));
+r.post('/refunds/:id/complete-manual', wrap(ops.completeRefundManually));
+r.get('/customers', wrap(ops.listCustomers));
+r.get('/customers/:id', wrap(ops.getCustomer));
+r.get('/notifications', wrap(ops.listNotifications));
+r.post('/notifications/retry', wrap(ops.retryNotifications));
+r.get('/contact-messages', wrap(ops.listContactMessages));
+r.get('/pricing-settings', wrap(o.getSettings));
+r.put('/pricing-settings', wrap(o.putSettings));
+r.get('/vehicles', wrap(o.listVehicles)); r.post('/vehicles', wrap(o.createVehicle)); r.patch('/vehicles/:id', wrap(o.patchVehicle));
+r.get('/drivers', wrap(o.listDrivers)); r.post('/drivers', wrap(o.createDriver)); r.patch('/drivers/:id', wrap(o.patchDriver));
+r.get('/availability', wrap(o.availability));
+r.post('/reservations', wrap(o.createReservation));
+r.post('/reservations/:id/release', wrap(o.releaseReservation));
+module.exports = r;

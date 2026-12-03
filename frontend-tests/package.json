@@ -1,0 +1,7 @@
+{
+  "name": "gomiles-frontend-tests",
+  "private": true,
+  "description": "Real-browser tests of the booking and owner screens. External services are faked.",
+  "scripts": { "test": "node run-all.cjs" },
+  "devDependencies": { "playwright": "^1.48.0", "typescript": "^5.6.0" }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "gomiles-server",
+  "private": true,
+  "version": "0.1.0",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/distanceService.test.js tests/fareCalculator.test.js tests/approvedRatesApi.test.js tests/auth.test.js tests/maps.test.js tests/pricingEngine.test.js tests/validation.test.js tests/task4.test.js tests/integrations.test.js tests/e2e.test.js tests/api.test.js tests/task3.test.js tests/userRequirements.test.js",
+    "seed:example": "node scripts/seedExample.js",
+    "seed:demo": "node scripts/seedDemo.js",
+    "try:route": "node scripts/tryRoute.js",
+    "create-owner": "node scripts/createOwner.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "mongoose": "^8.8.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
